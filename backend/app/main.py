@@ -1,4 +1,14 @@
 import os
+import sys
+
+# Support running from within 'backend' root directory (adds workspace parent folder to Python Path)
+# E.g. Render runs from '/opt/render/project/src/backend' and calls 'app.main:app'
+current_dir = os.path.dirname(os.path.abspath(__file__)) # .../backend/app
+backend_dir = os.path.dirname(current_dir) # .../backend
+parent_dir = os.path.dirname(backend_dir) # .../
+if parent_dir not in sys.path:
+    sys.path.append(parent_dir)
+
 import asyncio
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
