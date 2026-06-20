@@ -140,6 +140,16 @@ export const api = {
 
   // --- Admin ---
 
+  async adminLogin(secret: string): Promise<{ token: string; expires_in: string; token_type: string }> {
+    const res = await fetch(`${API_BASE}/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret }),
+    });
+    if (!res.ok) throw new Error("Invalid credentials");
+    return res.json();
+  },
+
   async getQueue(token: string): Promise<QueueItem[]> {
     const res = await fetch(`${API_BASE}/admin/queue`, {
       headers: getHeaders(token),

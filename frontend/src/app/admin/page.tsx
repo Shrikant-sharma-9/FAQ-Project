@@ -48,15 +48,15 @@ export default function AdminDashboard() {
     fetchData();
   }, [token, activeTab]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Default admin password matching ADMIN_SECRET
-    if (passwordInput === "dev-secret-token") {
-      localStorage.setItem("admin_token", passwordInput);
-      setToken(passwordInput);
+    try {
+      const result = await api.adminLogin(passwordInput);
+      localStorage.setItem("admin_token", result.token);
+      setToken(result.token);
       setAuthError("");
-    } else {
-      setAuthError("Invalid admin access token. Please check .env settings.");
+    } catch {
+      setAuthError("Invalid admin access token. Please check your ADMIN_SECRET.");
     }
   };
 

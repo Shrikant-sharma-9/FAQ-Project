@@ -1,0 +1,71 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model FaqEntry {
+  id           String    @id @default(uuid())
+  questionId   String?   @unique @map("question_id")
+  sectionId    String?   @map("section_id")
+  sectionTitle String?   @map("section_title")
+  questionText String    @map("question_text")
+  answerText   String    @map("answer_text")
+  embedding    Float[]
+  source       String    @default("scraped")
+  approvedBy   String?   @map("approved_by")
+  publishedAt  DateTime? @map("published_at")
+  lastSyncedAt DateTime? @map("last_synced_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  questions UserQuestion[]
+
+  @@map("faq_entries")
+}
+
+model UserQuestion {
+  id              String   @id @default(uuid())
+  questionText    String   @map("question_text")
+  embedding       Float[]
+  clusterId       String?  @map("cluster_id")
+  sessionId       String?  @map("session_id")
+  email           String?
+  matchedFaqId    String?  @map("matched_faq_id")
+  similarityScore Float?   @map("similarity_score")
+  status          String   @default("pending_cluster")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  cluster    QuestionCluster? @relation(fields: [clusterId], references: [id], onDelete: SetNull)
+  matchedFaq FaqEntry?        @relation(fields: [matchedFaqId], references: [id], onDelete: SetNull)
+
+  @@map("user_questions")
+}
+
+model QuestionCluster {
+  id                String    @id @default(uuid())
+  canonicalQuestion String    @map("canonical_question")
+  centroidEmbedding Float[]   @map("centroid_embedding")
+  occurrenceCount   Int       @default(0) @map("occurrence_count")
+  threshold         Int       @default(5)
+  status            String    @default("active")
+  promotedAt        DateTime? @map("promoted_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  questions UserQuestion[]
+
+  @@map("question_clusters")
+}
+
+model AdminAuditLog {
+  id            String   @id @default(uuid())
+  action        String
+  targetId      String?  @map("target_id")
+  adminUsername String   @map("admin_username")
+  details       Json?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("admin_audit_logs")
+}
